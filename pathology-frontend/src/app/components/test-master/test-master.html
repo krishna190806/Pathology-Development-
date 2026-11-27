@@ -1,0 +1,101 @@
+<div class="page-container">
+  <h2>Test Master</h2>
+
+  <section class="card">
+    <h3>Add New Test</h3>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+      <div class="alert alert-success">{{ successMessage() }}</div>
+    }
+
+    <form [formGroup]="testForm" (ngSubmit)="onSubmit()" class="form-grid">
+      <div class="form-field">
+        <label for="name">Test Name *</label>
+        <input id="name" type="text" formControlName="name" placeholder="e.g. Complete Blood Count" />
+        @if (testForm.controls.name.touched && testForm.controls.name.invalid) {
+          <span class="field-error">Test name is required.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="code">Test Code *</label>
+        <input id="code" type="text" formControlName="code" placeholder="e.g. CBC01" />
+        @if (testForm.controls.code.touched && testForm.controls.code.invalid) {
+          <span class="field-error">Test code is required.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="sampleType">Sample Type *</label>
+        <input id="sampleType" type="text" formControlName="sampleType" placeholder="e.g. Blood" />
+        @if (testForm.controls.sampleType.touched && testForm.controls.sampleType.invalid) {
+          <span class="field-error">Sample type is required.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="normalRange">Normal Range *</label>
+        <input id="normalRange" type="text" formControlName="normalRange" placeholder="e.g. 4.5-11.0 x10^3/uL" />
+        @if (testForm.controls.normalRange.touched && testForm.controls.normalRange.invalid) {
+          <span class="field-error">Normal range is required.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="price">Price *</label>
+        <input id="price" type="number" step="0.01" formControlName="price" placeholder="e.g. 350" />
+        @if (testForm.controls.price.touched && testForm.controls.price.invalid) {
+          <span class="field-error">Price must be greater than 0.</span>
+        }
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Saving...' : 'Add Test' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <div class="table-header">
+      <h3>Available Tests</h3>
+      <input
+        type="text"
+        class="search-input"
+        [formControl]="searchControl"
+        placeholder="Search by test name..."
+      />
+    </div>
+
+    @if (tests().length === 0) {
+      <p class="empty-state">No tests found.</p>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Name</th>
+            <th>Sample Type</th>
+            <th>Normal Range</th>
+            <th>Price</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (test of tests(); track test.id ?? test.code) {
+            <tr>
+              <td><strong>{{ test.code }}</strong></td>
+              <td>{{ test.name }}</td>
+              <td>{{ test.sampleType }}</td>
+              <td>{{ test.normalRange }}</td>
+              <td>{{ test.price | number: '1.2-2' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</div>

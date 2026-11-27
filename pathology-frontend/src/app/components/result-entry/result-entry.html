@@ -1,0 +1,105 @@
+<div class="page-container">
+  <div class="header-row">
+    <h2>Test Result</h2>
+    <a routerLink="/orders" class="btn btn-secondary">Back to Orders</a>
+  </div>
+
+  @if (errorMessage()) {
+    <div class="alert alert-error">{{ errorMessage() }}</div>
+  }
+
+  @if (loading()) {
+    <div class="card">
+      <p>Loading order details...</p>
+    </div>
+  } @else if (result()) {
+    <section class="card">
+      <div class="result-header">
+        <h3>Saved Result</h3>
+        <span class="badge badge-completed">Completed</span>
+      </div>
+
+      <div class="details-grid">
+        <div class="detail-item">
+          <span class="detail-label">Order Number</span>
+          <span class="detail-value">{{ result()!.orderNumber }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Patient Name</span>
+          <span class="detail-value">{{ result()!.patientName }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Test Name</span>
+          <span class="detail-value">{{ result()!.testName }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Completed At</span>
+          <span class="detail-value">{{ result()!.completedAt | date: 'medium' }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Result Value</span>
+          <span class="detail-value highlight">{{ result()!.resultValue }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="detail-label">Technician Notes</span>
+          <span class="detail-value">{{ result()!.technicianNotes || 'None' }}</span>
+        </div>
+      </div>
+    </section>
+  } @else {
+    <section class="card">
+      <h3>Order Information</h3>
+      @if (order()) {
+        <div class="details-grid">
+          <div class="detail-item">
+            <span class="detail-label">Order Number</span>
+            <span class="detail-value">{{ order()!.orderNumber }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Patient Name</span>
+            <span class="detail-value">{{ order()!.patientName }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Test</span>
+            <span class="detail-value">{{ order()!.testName }} ({{ order()!.testCode }})</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-label">Status</span>
+            <span class="badge badge-pending">{{ order()!.status }}</span>
+          </div>
+        </div>
+      } @else {
+        <p>Order ID: #{{ orderId() }}</p>
+      }
+    </section>
+
+    <section class="card">
+      <h3>Enter Result</h3>
+      <form [formGroup]="resultForm" (ngSubmit)="onSubmit()" class="form-stack">
+        <div class="form-field">
+          <label for="resultValue">Result Value *</label>
+          <input id="resultValue" type="text" formControlName="resultValue" placeholder="e.g. 7.2" />
+          @if (resultForm.controls.resultValue.touched && resultForm.controls.resultValue.invalid) {
+            <span class="field-error">Result value is required.</span>
+          }
+        </div>
+
+        <div class="form-field">
+          <label for="technicianNotes">Technician Notes (Optional)</label>
+          <textarea
+            id="technicianNotes"
+            rows="3"
+            formControlName="technicianNotes"
+            placeholder="Any observations or notes..."
+          ></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+            {{ submitting() ? 'Submitting...' : 'Save Result' }}
+          </button>
+        </div>
+      </form>
+    </section>
+  }
+</div>

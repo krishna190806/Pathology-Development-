@@ -1,0 +1,97 @@
+<div class="page-container">
+  <h2>Test Orders</h2>
+
+  <section class="card">
+    <h3>Create New Order</h3>
+
+    @if (errorMessage()) {
+      <div class="alert alert-error">{{ errorMessage() }}</div>
+    }
+    @if (successMessage()) {
+      <div class="alert alert-success">{{ successMessage() }}</div>
+    }
+
+    <form [formGroup]="orderForm" (ngSubmit)="onSubmit()" class="form-grid">
+      <div class="form-field">
+        <label for="patientName">Patient Name *</label>
+        <input id="patientName" type="text" formControlName="patientName" placeholder="e.g. Ramesh Patel" />
+        @if (orderForm.controls.patientName.touched && orderForm.controls.patientName.invalid) {
+          <span class="field-error">Patient name is required.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="phone">Phone (10 digits) *</label>
+        <input id="phone" type="text" formControlName="phone" placeholder="e.g. 9876543210" maxlength="10" />
+        @if (orderForm.controls.phone.touched && orderForm.controls.phone.invalid) {
+          <span class="field-error">Phone must be exactly 10 digits.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="testId">Select Test *</label>
+        <select id="testId" formControlName="testId">
+          <option [value]="0" disabled>-- Select a test --</option>
+          @for (test of tests(); track test.id) {
+            <option [value]="test.id">{{ test.name }} ({{ test.code }})</option>
+          }
+        </select>
+        @if (orderForm.controls.testId.touched && orderForm.controls.testId.invalid) {
+          <span class="field-error">Please select a test.</span>
+        }
+      </div>
+
+      <div class="form-field">
+        <label for="orderDate">Order Date</label>
+        <input id="orderDate" type="text" [value]="todayDate" readonly class="readonly-input" />
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary" [disabled]="submitting()">
+          {{ submitting() ? 'Creating...' : 'Create Order' }}
+        </button>
+      </div>
+    </form>
+  </section>
+
+  <section class="card">
+    <h3>Today's Orders ({{ todayDate }})</h3>
+
+    @if (orders().length === 0) {
+      <p class="empty-state">No orders placed today.</p>
+    } @else {
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Order Number</th>
+            <th>Patient</th>
+            <th>Test</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (order of orders(); track order.id) {
+            <tr>
+              <td><strong>{{ order.orderNumber }}</strong></td>
+              <td>{{ order.patientName }}</td>
+              <td>{{ order.testName }} ({{ order.testCode }})</td>
+              <td>
+                <span class="badge" [class.badge-completed]="order.status === 'COMPLETED'" [class.badge-pending]="order.status === 'PENDING'">
+                  {{ order.status }}
+                </span>
+              </td>
+              <td>
+                @if (order.status === 'PENDING') {
+                  <a [routerLink]="['/results', order.id]" class="btn btn-small btn-primary">Enter Result</a>
+                } @else {
+                  <a [routerLink]="['/results', order.id]" class="btn btn-small btn-secondary">View Result</a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    }
+  </section>
+</div>

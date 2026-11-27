@@ -1,0 +1,15 @@
+# Backend (Maven / Java)
+pathology-backend/target/
+pathology-backend/.mvn/wrapper/maven-wrapper.jar
+
+# Frontend (Angular / Node)
+pathology-frontend/node_modules/
+pathology-frontend/dist/
+pathology-frontend/.angular/
+
+# IDE & OS
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
